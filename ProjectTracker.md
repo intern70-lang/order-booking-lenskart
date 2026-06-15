@@ -233,9 +233,9 @@ Legend: ✅ Done · 🟡 Partial (needs fixes) · ⬜ Not Started
 
 **Phase 9** — Admin Transactions page, Reports (revenue/order/customer/service), Audit Logs page, Notifications system + UI, Settings page, Public Holidays.
 
-**Phase 10** — Client Portal: layout/sidebar, Dashboard, Browse Services, Service Details (steps + dynamic forms + live credit total), Cart, Checkout (spend via WalletService), Orders list/detail, Wallet page (balance + manual top-up via admin for now, Stripe later), Transactions, Notifications, Profile.
+**Phase 10** — Client Portal: layout/sidebar, Dashboard, Browse Services, Service Details (steps + dynamic forms + live credit total), Cart, Checkout (spend via WalletService), Orders list/detail, Wallet page (balance + manual top-up via admin for now, Stripe later), Transactions, Notifications, Profile. *(✅ Done)*
 
-**Phase 11** — Worker Portal: layout/sidebar, Dashboard, Assigned Orders, Start Work / Submit Deliverables, Completed Orders, Skills management, Comments, Notifications, Profile. **No credit/wallet visibility anywhere in this portal.**
+**Phase 11** — Worker Portal: layout/sidebar, Dashboard, Assigned Orders, Start Work / Submit Deliverables, Completed Orders, Comments, Notifications, Profile. **No credit/wallet visibility anywhere in this portal.** *(✅ Done)*
 
 **Phase 12 (deferred)** — Stripe integration: `payments` table, Checkout session creation, webhook handling, idempotent credit top-ups replacing/supplementing the admin-manual top-up from Phase 10.
 

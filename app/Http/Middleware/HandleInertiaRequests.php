@@ -31,6 +31,7 @@ class HandleInertiaRequests extends Middleware
                     ->whereNull('read_at')
                     ->count()
                 : 0,
+            'client_credits' => fn () => $request->user()?->client?->credits ?? 0,
         ];
     }
 }

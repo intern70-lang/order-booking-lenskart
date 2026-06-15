@@ -48,13 +48,12 @@ export default function DataTable({
 
     return (
         <Card
-            styles={{ body: { padding: 0 } }}
+            styles={{ body: { padding: 20 } }}
             style={{ border: '1px solid #f0f0f0', borderRadius: 10 }}
         >
             {/* Toolbar */}
             <div style={{
-                padding: '16px 20px',
-                borderBottom: '1px solid #f5f5f5',
+                padding: '16px 0px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -107,8 +106,8 @@ export default function DataTable({
                 rowSelection={rowSelection}
                 scroll={scroll || { x: 'max-content' }}
                 pagination={{
-                    pageSize: 15,
-                    showSizeChanger: true,
+                    // pageSize: 15,
+                    // showSizeChanger: true,
                     showTotal: (total, range) => (
                         <Text style={{ fontSize: 12, color: '#888' }}>
                             {range[0]}–{range[1]} of {total}

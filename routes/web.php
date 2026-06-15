@@ -68,19 +68,96 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::get('/orders/{order}', [\App\Http\Controllers\Admin\OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/assign', [\App\Http\Controllers\Admin\OrderController::class, 'assign'])->name('orders.assign');
     Route::patch('/orders/{order}/cancel', [\App\Http\Controllers\Admin\OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::patch('/orders/{order}/complete', [\App\Http\Controllers\Admin\OrderController::class, 'complete'])->name('orders.complete');
+    Route::patch('/orders/{order}/in-progress', [\App\Http\Controllers\Admin\OrderController::class, 'inProgress'])->name('orders.inProgress');
+    // Order comments
+    Route::post('/orders/{order}/comments', [\App\Http\Controllers\Admin\OrderController::class, 'storeComment'])->name('orders.comments.store');
+    Route::delete('/order-comments/{comment}', [\App\Http\Controllers\Admin\OrderController::class, 'destroyComment'])->name('orders.comments.destroy');
+    // Order revisions
+    Route::post('/orders/{order}/revisions', [\App\Http\Controllers\Admin\OrderController::class, 'storeRevision'])->name('orders.revisions.store');
+    Route::patch('/revisions/{revision}/approve', [\App\Http\Controllers\Admin\OrderController::class, 'approveRevision'])->name('orders.revisions.approve');
+    Route::patch('/revisions/{revision}/reject', [\App\Http\Controllers\Admin\OrderController::class, 'rejectRevision'])->name('orders.revisions.reject');
 
-    // Route::resource('categories', CategoryController::class);
-    // Route::resource('services', ServiceController::class);
-    // Route::resource('workers', WorkerController::class);
-    // Route::resource('users', UserController::class);
-    // Route::resource('orders', OrderController::class);
-    // Route::resource('transactions', TransactionController::class)->only(['index', 'show']);
-    // Route::resource('notifications', NotificationController::class)->only(['index', 'show', 'destroy']);
-    // Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
-    // Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
-    // Route::resource('settings', SettingController::class)->only(['index', 'update']);
+    // Credit Packages
+    Route::get('/credit-packages', [\App\Http\Controllers\Admin\CreditPackageController::class, 'index'])->name('creditPackages.index');
+    Route::post('/credit-packages', [\App\Http\Controllers\Admin\CreditPackageController::class, 'store'])->name('creditPackages.store');
+    Route::put('/credit-packages/{creditPackage}', [\App\Http\Controllers\Admin\CreditPackageController::class, 'update'])->name('creditPackages.update');
+    Route::delete('/credit-packages/{creditPackage}', [\App\Http\Controllers\Admin\CreditPackageController::class, 'destroy'])->name('creditPackages.destroy');
+    Route::patch('/credit-packages/{creditPackage}/toggle', [\App\Http\Controllers\Admin\CreditPackageController::class, 'toggle'])->name('creditPackages.toggle');
 
-    // // Order workflow actions
-    // Route::patch('orders/{order}/assign', [OrderController::class, 'assign'])->name('orders.assign');
-    // Route::patch('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    // Transactions (read-only ledger view)
+    Route::get('/transactions', [\App\Http\Controllers\Admin\TransactionController::class, 'index'])->name('transactions.index');
+
+    // Reports
+    Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+
+    // Notifications
+    Route::get('/notifications', [\App\Http\Controllers\Admin\NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/read-all', [\App\Http\Controllers\Admin\NotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
+    Route::patch('/notifications/{notification}/read', [\App\Http\Controllers\Admin\NotificationController::class, 'markRead'])->name('notifications.markRead');
+
+    // Audit Logs
+    Route::get('/audit-logs', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('auditLogs.index');
+
+    // Settings
+    Route::get('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
+    Route::put('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
+});
+
+// ─── Client Portal ────────────────────────────────────────────────────────────
+Route::prefix('client')->name('client.')->middleware(['auth', 'role:client'])->group(function () {
+
+    Route::get('/dashboard', [\App\Http\Controllers\Client\DashboardController::class, 'index'])->name('dashboard');
+
+    // Browse & service detail
+    Route::get('/services', [\App\Http\Controllers\Client\ServiceController::class, 'index'])->name('services.index');
+    Route::get('/services/{service}', [\App\Http\Controllers\Client\ServiceController::class, 'show'])->name('services.show');
+
+    // Orders
+    Route::get('/orders', [\App\Http\Controllers\Client\OrderController::class, 'index'])->name('orders.index');
+    Route::post('/orders', [\App\Http\Controllers\Client\OrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders/{order}', [\App\Http\Controllers\Client\OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/comments', [\App\Http\Controllers\Client\OrderController::class, 'storeComment'])->name('orders.comments.store');
+    Route::post('/orders/{order}/revisions', [\App\Http\Controllers\Client\OrderController::class, 'storeRevision'])->name('orders.revisions.store');
+    Route::post('/orders/{order}/review', [\App\Http\Controllers\Client\OrderController::class, 'storeReview'])->name('orders.review.store');
+
+    // Wallet
+    Route::get('/wallet', [\App\Http\Controllers\Client\WalletController::class, 'index'])->name('wallet');
+
+    // Transactions
+    Route::get('/transactions', [\App\Http\Controllers\Client\TransactionController::class, 'index'])->name('transactions.index');
+
+    // Notifications
+    Route::get('/notifications', [\App\Http\Controllers\Client\NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/read-all', [\App\Http\Controllers\Client\NotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
+    Route::patch('/notifications/{notification}/read', [\App\Http\Controllers\Client\NotificationController::class, 'markRead'])->name('notifications.markRead');
+
+    // Profile
+    Route::get('/profile', [\App\Http\Controllers\Client\ProfileController::class, 'index'])->name('profile');
+    Route::put('/profile', [\App\Http\Controllers\Client\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [\App\Http\Controllers\Client\ProfileController::class, 'updatePassword'])->name('profile.password');
+});
+
+// ─── Worker Portal ────────────────────────────────────────────────────────────
+Route::prefix('worker')->name('worker.')->middleware(['auth', 'role:worker'])->group(function () {
+
+    Route::get('/dashboard', [\App\Http\Controllers\Worker\DashboardController::class, 'index'])->name('dashboard');
+
+    // Orders
+    Route::get('/orders', [\App\Http\Controllers\Worker\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/completed', [\App\Http\Controllers\Worker\OrderController::class, 'completed'])->name('orders.completed');
+    Route::get('/orders/{order}', [\App\Http\Controllers\Worker\OrderController::class, 'show'])->name('orders.show');
+    Route::patch('/orders/{order}/start', [\App\Http\Controllers\Worker\OrderController::class, 'startWork'])->name('orders.start');
+    Route::post('/orders/{order}/deliverables', [\App\Http\Controllers\Worker\OrderController::class, 'submitDeliverable'])->name('orders.deliverables.store');
+    Route::post('/orders/{order}/comments', [\App\Http\Controllers\Worker\OrderController::class, 'storeComment'])->name('orders.comments.store');
+
+    // Notifications
+    Route::get('/notifications', [\App\Http\Controllers\Worker\NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/read-all', [\App\Http\Controllers\Worker\NotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
+    Route::patch('/notifications/{notification}/read', [\App\Http\Controllers\Worker\NotificationController::class, 'markRead'])->name('notifications.markRead');
+
+    // Profile
+    Route::get('/profile', [\App\Http\Controllers\Worker\ProfileController::class, 'index'])->name('profile');
+    Route::put('/profile', [\App\Http\Controllers\Worker\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [\App\Http\Controllers\Worker\ProfileController::class, 'updatePassword'])->name('profile.password');
 });

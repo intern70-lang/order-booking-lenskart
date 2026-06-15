@@ -44,7 +44,15 @@ Route::post('/login', function (Request $request) {
         return redirect()->intended('/admin/dashboard');
     }
 
-    // Client / Worker portals not yet built — show Coming Soon
+    if ($user && $user->hasRole('client')) {
+        return redirect()->intended('/client/dashboard');
+    }
+
+    if ($user && $user->hasRole('worker')) {
+        return redirect()->intended('/worker/dashboard');
+    }
+
+    // Fallback
     return redirect()->route('coming-soon');
 })->name('login');
 

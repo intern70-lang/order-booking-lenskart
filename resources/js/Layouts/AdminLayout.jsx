@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, usePage } from "@inertiajs/react";
+import { Link, usePage, router } from "@inertiajs/react";
 import {
     Layout,
     Menu,
@@ -58,6 +58,11 @@ const NAV_ITEMS = [
         icon: <WalletOutlined />,
         label: "Transactions",
     },
+    {
+        key: "/admin/credit-packages",
+        icon: <CreditCardOutlined />,
+        label: "Credit Packages",
+    },
     { key: "/admin/reports", icon: <BarChartOutlined />, label: "Reports" },
     {
         key: "/admin/notifications",
@@ -72,6 +77,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }) {
     const [collapsed, setCollapsed] = useState(false);
     const { url, props } = usePage();
     const auth = props.auth || {};
+    const unreadCount = props.unread_notifications ?? 0;
 
     const selectedKey =
         NAV_ITEMS.find((item) => url.startsWith(item.key))?.key ||
@@ -232,11 +238,12 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }) {
                     </Space>
 
                     <Space size={4}>
-                        <Badge count={5} size="small">
+                        <Badge count={unreadCount} size="small">
                             <Button
                                 color="default"
                                 variant="filled"
                                 icon={<BellOutlined />}
+                                onClick={() => router.visit('/admin/notifications')}
                                 style={{ color: "#666" }}
                             />
                         </Badge>
