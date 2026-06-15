@@ -4,8 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
-
-
+use App\Http\Controllers\Auth\RegisterController;
 
 // NOTE: This project is Inertia/React (no Blade auth scaffolding yet).
 // These endpoints exist only to provide basic session auth for admin.
@@ -14,6 +13,14 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('Auth/Login');
 })->name('login.get');
+
+Route::get('/register', [RegisterController::class, 'show'])->name('register.get');
+
+Route::post('/register', [RegisterController::class, 'store'])->name('register');
+
+Route::get('/coming-soon', function () {
+    return Inertia::render('ComingSoon');
+})->middleware('auth')->name('coming-soon');
 
 Route::post('/login', function (Request $request) {
     $request->validate([
@@ -31,7 +38,14 @@ Route::post('/login', function (Request $request) {
 
     $request->session()->regenerate();
 
-    return redirect()->intended('/admin/dashboard');
+    $user = Auth::user();
+
+    if ($user && $user->hasRole('admin')) {
+        return redirect()->intended('/admin/dashboard');
+    }
+
+    // Client / Worker portals not yet built — show Coming Soon
+    return redirect()->route('coming-soon');
 })->name('login');
 
 Route::post('/logout', function (Request $request) {
@@ -41,3 +55,4 @@ Route::post('/logout', function (Request $request) {
 
     return redirect('/');
 })->name('logout');
+

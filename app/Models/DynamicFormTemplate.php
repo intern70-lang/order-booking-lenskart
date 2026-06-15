@@ -7,12 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class ServiceDynamicFormTemplate extends Model
+class DynamicFormTemplate extends Model
 {
     use HasFactory;
 
-    protected $table = 'service_dynamic_form_templates';
-    protected $fillable = ['service_id', 'name'];
+    protected $table = 'dynamic_form_templates';
+    protected $fillable = ['category_id', 'service_id', 'name'];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
 
     public function service(): BelongsTo
     {

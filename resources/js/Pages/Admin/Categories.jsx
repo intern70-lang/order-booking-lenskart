@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { router, usePage } from "@inertiajs/react";
-import { Button, Card, Space, Table, Typography, Popconfirm } from "antd";
-import { PlusOutlined, DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { Button, Card, Space, Table, Typography, Popconfirm, theme } from "antd";
+import { PlusOutlined, DeleteOutlined, EditOutlined, FormOutlined } from "@ant-design/icons";
 import AdminLayout from "../../Layouts/AdminLayout";
 import CategoryModal from "../../Components/UI/CategoryModal";
 import useFlashMessage from "../../Hooks/useFlashMessage";
@@ -10,6 +10,7 @@ const { Text } = Typography;
 
 export default function AdminCategoriesIndex() {
     useFlashMessage();
+    const { token } = theme.useToken();
 
     const { props } = usePage();
     const categories = props?.categories?.data || [];
@@ -27,6 +28,10 @@ export default function AdminCategoriesIndex() {
     const handleEdit = (row) => {
         setEditing(row);
         setModalOpen(true);
+    };
+
+    const handleSchema = (row) => {
+        router.get(window.route("admin.categories.schema", row.id));
     };
 
     const handleSubmit = (values) => {
@@ -67,19 +72,20 @@ export default function AdminCategoriesIndex() {
             title: "Name",
             dataIndex: "name",
             key: "name",
-            render: (v) => <Text style={{ fontSize: 13, fontWeight: 600 }}>{v}</Text>,
+            render: (v) => <Text style={{ fontSize: 14, fontWeight: 600 }}>{v}</Text>,
         },
         {
             title: "Slug",
             dataIndex: "slug",
             key: "slug",
+            render: (v) => <Text style={{ fontSize: 13, color: token.colorTextSecondary }}>{v}</Text>,
         },
         {
             title: "Description",
             dataIndex: "description",
             key: "description",
             render: (v) => (
-                <Text type="secondary">{v || "-"}</Text>
+                <Text style={{ fontSize: 13, color: token.colorTextSecondary }}>{v || "-"}</Text>
             ),
         },
         {
@@ -87,6 +93,13 @@ export default function AdminCategoriesIndex() {
             key: "actions",
             render: (_, row) => (
                 <Space>
+                    <Button 
+                        icon={<FormOutlined />} 
+                        onClick={() => handleSchema(row)} 
+                        title="Manage Schema"
+                    >
+                        Schema
+                    </Button>
                     <Button icon={<EditOutlined />} onClick={() => handleEdit(row)} />
                     <Popconfirm
                         title="Delete Category"
@@ -101,29 +114,32 @@ export default function AdminCategoriesIndex() {
                 </Space>
             ),
         },
-    ], []);
+    ], [token]);
 
     return (
         <AdminLayout title="Categories" breadcrumbs={[{ label: "Categories" }]}>
             <Card
-                style={{ border: "1px solid #f0f0f0", borderRadius: 10 }}
-                styles={{ body: { padding: 20 } }}
+                style={{ 
+                    border: `1px solid ${token.colorBorderSecondary}`, 
+                    borderRadius: 12,
+                    boxShadow: token.boxShadowTertiary 
+                }}
+                styles={{ body: { padding: '20px 24px' } }}
             >
-                <Space style={{ width: "100%", justifyContent: "space-between" }}>
-                    <Text style={{ fontSize: 14, fontWeight: 600 }}>Manage categories</Text>
+                <Space style={{ width: "100%", justifyContent: "space-between", marginBottom: 20 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 600 }}>Manage Categories</Text>
                     <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
                         New Category
                     </Button>
                 </Space>
 
-                <div style={{ marginTop: 16 }}>
-                    <Table
-                        rowKey="id"
-                        columns={columns}
-                        dataSource={categories}
-                        pagination={{ pageSize: 15, total }}
-                    />
-                </div>
+                <Table
+                    rowKey="id"
+                    columns={columns}
+                    dataSource={categories}
+                    pagination={{ pageSize: 15, total }}
+                    size="middle"
+                />
             </Card>
 
             <CategoryModal

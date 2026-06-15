@@ -9,7 +9,7 @@ class WorkerRepository
 {
     public function paginate(array $filters, int $perPage = 15): LengthAwarePaginator
     {
-        $query = Worker::query()->with('user');
+        $query = Worker::query()->with(['user', 'skillGroup']);
 
         if (!empty($filters['search'])) {
             $search = trim((string) $filters['search']);
@@ -43,7 +43,7 @@ class WorkerRepository
 
     public function findOrFail(int $id): Worker
     {
-        return Worker::query()->with('user')->findOrFail($id);
+        return Worker::query()->with(['user', 'skillGroup'])->findOrFail($id);
     }
 
     public function create(array $data): Worker
@@ -65,8 +65,7 @@ class WorkerRepository
 
     public function list(array $filters = []): \Illuminate\Database\Eloquent\Collection
     {
-        return Worker::query()
-            ->with('user')
+        return Worker::query()->with('user', 'skillGroup')
             ->when(!empty($filters['status']), fn($q) => $q->where('status', $filters['status']))
             ->orderBy('created_at', 'desc')
             ->get();

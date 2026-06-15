@@ -11,3 +11,7 @@
 @layer base {
     /* Tailwind base styles are scoped via @layer, AntD handles its own resets */
 }
+
+.ant-menu-item:hover {
+    background: #ffffff2a !important;
+}

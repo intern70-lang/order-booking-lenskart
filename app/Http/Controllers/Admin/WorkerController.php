@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Worker\StoreWorkerRequest;
 use App\Http\Requests\Admin\Worker\UpdateWorkerRequest;
+use App\Models\Skill;
+use App\Models\SkillGroup;
 use App\Models\User;
 use App\Models\Worker;
 use App\Services\Admin\WorkerService;
@@ -24,6 +26,9 @@ class WorkerController extends Controller
 
         $page = $this->service->list($filters, $perPage);
 
+        $skillGroups = SkillGroup::orderBy('name')->get(['id', 'name']);
+        $skills = Skill::orderBy('name')->get(['id', 'name', 'skill_group_id']);
+
         return Inertia::render('Admin/Workers', [
             'workers' => [
                 'data' => $page->items(),
@@ -31,8 +36,9 @@ class WorkerController extends Controller
                 'perPage' => $page->perPage(),
                 'currentPage' => $page->currentPage(),
             ],
+            'skillGroups' => $skillGroups,
             'filters' => $filters,
-            'users' => User::orderBy('name')->get(['id', 'name', 'email']),
+            'skills' => $skills,
         ]);
     }
 

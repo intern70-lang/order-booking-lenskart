@@ -28,6 +28,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
+            'phone' => fake()->optional()->phoneNumber(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
@@ -41,5 +42,26 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->roles()->attach(
+            \App\Models\Role::firstOrCreate(['key' => 'admin'], ['name' => 'Admin'])->id
+        ));
+    }
+
+    public function worker(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->roles()->attach(
+            \App\Models\Role::firstOrCreate(['key' => 'worker'], ['name' => 'Worker'])->id
+        ));
+    }
+
+    public function client(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->roles()->attach(
+            \App\Models\Role::firstOrCreate(['key' => 'client'], ['name' => 'Client'])->id
+        ));
     }
 }

@@ -1,223 +1,255 @@
-import { Row, Col, Card, Table, Typography, Space, Avatar, Tag, Progress } from 'antd';
+import React, { useMemo } from 'react';
+import { Row, Col, Card, Table, Typography, Space, Avatar, Progress, theme } from 'antd';
 import {
     ShoppingCartOutlined, UserOutlined, WalletOutlined,
-    TeamOutlined, ArrowUpOutlined, ClockCircleOutlined
+    TeamOutlined, ClockCircleOutlined, ExclamationCircleOutlined
 } from '@ant-design/icons';
 import AdminLayout from '@/Layouts/AdminLayout';
 import StatsCard from '@/Components/Ui/StatsCard';
 import StatusBadge from '@/Components/Ui/StatusBadge';
-import LineChartCard from '@/Components/Charts/LineChart';
+import {
+    Chart as ChartJS,
+    CategoryScale,
+    LinearScale,
+    PointElement,
+    LineElement,
+    BarElement,
+    ArcElement,
+    Title,
+    Tooltip,
+    Legend,
+    Filler
+} from 'chart.js';
+import { Line, Bar, Doughnut } from 'react-chartjs-2';
 
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    PointElement,
+    LineElement,
+    BarElement,
+    ArcElement,
+    Title,
+    Tooltip,
+    Legend,
+    Filler
+);
 
 const { Text } = Typography;
 
-// --- Inline chart configs ---
-function RevenueChart({ data }) {
-    const config = {
-        data: data || MOCK_REVENUE,
-        xField: 'date',
-        yField: 'revenue',
-        smooth: true,
-        height: 220,
-        autoFit: true,
-        axis: { x: { labelFontSize: 11 }, y: { labelFontSize: 11 } },
-        line: { style: { stroke: '#0a0a0a', lineWidth: 2 } },
-        area: { style: { fill: 'l(270) 0:#fff 1:#0a0a0a10' } },
-        tooltip: { channel: 'y', valueFormatter: v => `$${v?.toLocaleString()}` },
-        theme: 'light',
-    };
-    return <Line {...config} />;
-}
-
-function OrdersChart({ data }) {
-    const config = {
-        data: data || MOCK_ORDERS,
-        xField: 'month',
-        yField: 'count',
-        height: 220,
-        autoFit: true,
-        columnStyle: { radius: [4, 4, 0, 0], fill: '#0a0a0a' },
-        axis: { x: { labelFontSize: 11 }, y: { labelFontSize: 11 } },
-        theme: 'light',
-    };
-    return <Column {...config} />;
-}
-
-// Mock data
-const MOCK_REVENUE = [
-    { date: 'Jan', revenue: 12400 }, { date: 'Feb', revenue: 18200 },
-    { date: 'Mar', revenue: 15800 }, { date: 'Apr', revenue: 22100 },
-    { date: 'May', revenue: 19600 }, { date: 'Jun', revenue: 28400 },
-    { date: 'Jul', revenue: 31200 }, { date: 'Aug', revenue: 27800 },
-];
-
-const MOCK_ORDERS = [
-    { month: 'Jan', count: 42 }, { month: 'Feb', count: 68 },
-    { month: 'Mar', count: 55 }, { month: 'Apr', count: 89 },
-    { month: 'May', count: 74 }, { month: 'Jun', count: 103 },
-    { month: 'Jul', count: 118 }, { month: 'Aug', count: 96 },
-];
-
-const RECENT_ORDERS_COLS = [
-    { title: 'Order', dataIndex: 'id', key: 'id', render: v => <Text style={{ fontFamily: 'monospace', fontSize: 12 }}>#{v}</Text> },
-    {
-        title: 'Client', dataIndex: 'client', key: 'client', render: v => (
-            <Space>
-                <Avatar size={22} style={{ background: '#0a0a0a', fontSize: 10 }}>{v[0]}</Avatar>
-                <Text style={{ fontSize: 12 }}>{v}</Text>
-            </Space>
-        )
-    },
-    { title: 'Service', dataIndex: 'service', key: 'service', render: v => <Text style={{ fontSize: 12 }}>{v}</Text> },
-    { title: 'Status', dataIndex: 'status', key: 'status', render: v => <StatusBadge status={v} size="small" /> },
-    { title: 'Amount', dataIndex: 'amount', key: 'amount', render: v => <Text style={{ fontSize: 12, fontWeight: 600 }}>${v}</Text> },
-];
-
-const RECENT_ORDERS = [];
-
-const TOP_WORKERS = [];
-
-const TOP_SERVICES = [];
-
-
-
-export default function AdminDashboard({ stats, revenueData, ordersData }) {
+export default function AdminDashboard({ 
+    stats, 
+    revenueData = [], 
+    ordersData = [], 
+    orderStatusData = [],
+    recentOrders = [],
+    topWorkers = [],
+    topServices = [] 
+}) {
+    const { token } = theme.useToken();
     const safe = (v, fallback) => (v === undefined || v === null ? fallback : v);
+
+    // Chart Options
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: token.colorBgElevated,
+                titleColor: token.colorText,
+                bodyColor: token.colorTextSecondary,
+                borderColor: token.colorBorder,
+                borderWidth: 1,
+                padding: 12,
+                boxPadding: 4,
+            }
+        },
+        scales: {
+            x: { grid: { display: false }, ticks: { color: token.colorTextSecondary } },
+            y: { grid: { color: token.colorBorderSecondary }, ticks: { color: token.colorTextSecondary } },
+        }
+    };
+
+    const revenueChartData = useMemo(() => ({
+        labels: revenueData.map(d => d.date),
+        datasets: [{
+            label: 'Revenue',
+            data: revenueData.map(d => d.revenue),
+            borderColor: token.colorPrimary,
+            backgroundColor: `${token.colorPrimary}20`,
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: token.colorBgContainer,
+            pointBorderColor: token.colorPrimary,
+            pointBorderWidth: 2,
+            pointRadius: 4,
+        }]
+    }), [revenueData, token]);
+
+    const ordersChartData = useMemo(() => ({
+        labels: ordersData.map(d => d.month),
+        datasets: [{
+            label: 'Orders',
+            data: ordersData.map(d => d.count),
+            backgroundColor: token.colorPrimary,
+            borderRadius: 4,
+        }]
+    }), [ordersData, token]);
+
+    const statusChartData = useMemo(() => ({
+        labels: orderStatusData.map(d => d.type),
+        datasets: [{
+            data: orderStatusData.map(d => d.value),
+            backgroundColor: [
+                token.colorInfo, 
+                token.colorPrimary, 
+                token.colorWarning, 
+                token.colorSuccess,
+                token.colorError,
+                token.colorTextDisabled
+            ],
+            borderWidth: 0,
+        }]
+    }), [orderStatusData, token]);
+
+    const recentOrdersCols = [
+        { title: 'Order ID', dataIndex: 'id', key: 'id', render: v => <Text style={{ fontFamily: 'monospace', fontSize: 13 }}>#{v}</Text> },
+        {
+            title: 'Client', dataIndex: 'client', key: 'client', render: v => (
+                <Space>
+                    <Avatar size={24} style={{ background: token.colorPrimary, fontSize: 12 }}>{v?.[0]}</Avatar>
+                    <Text style={{ fontSize: 13, fontWeight: 500 }}>{v}</Text>
+                </Space>
+            )
+        },
+        { title: 'Service', dataIndex: 'service', key: 'service', render: v => <Text style={{ fontSize: 13 }}>{v}</Text> },
+        { title: 'Amount', dataIndex: 'amount', key: 'amount', render: v => <Text style={{ fontSize: 13, fontWeight: 600 }}>${Number(v).toLocaleString()}</Text> },
+        { title: 'Status', dataIndex: 'status', key: 'status', render: v => <StatusBadge status={v} size="small" /> },
+    ];
 
     return (
         <AdminLayout title="Dashboard" breadcrumbs={[{ label: 'Dashboard' }]}>
-
-            {/* Stats Row (DB-backed) */}
+            
+            {/* Stats Row */}
             <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-                <Col xs={24} sm={12} xl={6}>
-                    <StatsCard
-                        title="Total Revenue"
-                        value={`$${Number(safe(stats?.total_revenue, 0)).toLocaleString()}`}
-                        icon={<WalletOutlined />}
-                    />
+                <Col xs={12} sm={12} xl={4}>
+                    <StatsCard title="Total Revenue" value={`$${Number(safe(stats?.total_revenue, 0)).toLocaleString()}`} icon={<WalletOutlined />} />
                 </Col>
-                <Col xs={24} sm={12} xl={6}>
-                    <StatsCard
-                        title="Total Orders"
-                        value={Number(safe(stats?.total_orders, 0)).toLocaleString()}
-                        icon={<ShoppingCartOutlined />}
-                    />
+                <Col xs={12} sm={12} xl={4}>
+                    <StatsCard title="Total Orders" value={Number(safe(stats?.total_orders, 0)).toLocaleString()} icon={<ShoppingCartOutlined />} />
                 </Col>
-                <Col xs={24} sm={12} xl={6}>
-                    <StatsCard
-                        title="Active Users"
-                        value={Number(safe(stats?.active_users, 0)).toLocaleString()}
-                        icon={<UserOutlined />}
-                    />
+                <Col xs={12} sm={12} xl={4}>
+                    <StatsCard title="Active Clients" value={Number(safe(stats?.active_users, 0)).toLocaleString()} icon={<UserOutlined />} />
                 </Col>
-                <Col xs={24} sm={12} xl={6}>
-                    <StatsCard
-                        title="Active Workers"
-                        value={Number(safe(stats?.active_workers, 0)).toLocaleString()}
-                        icon={<TeamOutlined />}
-                    />
+                <Col xs={12} sm={12} xl={4}>
+                    <StatsCard title="Active Workers" value={Number(safe(stats?.active_workers, 0)).toLocaleString()} icon={<TeamOutlined />} />
+                </Col>
+                <Col xs={12} sm={12} xl={4}>
+                    <StatsCard title="Pending Orders" value={Number(safe(stats?.pending_orders, 0)).toLocaleString()} icon={<ClockCircleOutlined />} />
+                </Col>
+                <Col xs={12} sm={12} xl={4}>
+                    <StatsCard title="Escalations" value={Number(safe(stats?.escalations, 0)).toLocaleString()} icon={<ExclamationCircleOutlined />} />
                 </Col>
             </Row>
 
             {/* Bento Row 1: Charts */}
             <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-                <Col xs={24} lg={14}>
+                <Col xs={24} lg={16}>
                     <Card
-                        title={<Text style={{ fontSize: 14, fontWeight: 600 }}>Revenue Overview</Text>}
-                        extra={<Text style={{ fontSize: 12, color: '#888' }}>Last 8 months</Text>}
-                        styles={{ body: { padding: '0 16px 16px' }, header: { borderBottom: '1px solid #f5f5f5', minHeight: 48, padding: '0 20px' } }}
-                        style={{ border: '1px solid #f0f0f0', borderRadius: 10 }}
+                        title={<Text style={{ fontSize: 15, fontWeight: 600 }}>Revenue Overview</Text>}
+                        extra={<Text style={{ fontSize: 13, color: token.colorTextSecondary }}>Last 8 months</Text>}
+                        styles={{ body: { padding: '16px', height: 280 }, header: { borderBottom: `1px solid ${token.colorBorderSecondary}`, minHeight: 48, padding: '0 20px' } }}
+                        style={{ border: `1px solid ${token.colorBorderSecondary}`, borderRadius: 12, boxShadow: token.boxShadowTertiary }}
                     >
-                        <LineChartCard
-                            title="Revenue Overview"
-                            data={revenueData}
-                            xKey="date"
-                            yKey="revenue"
-                        />
+                        <Line data={revenueChartData} options={commonOptions} />
                     </Card>
                 </Col>
-                <Col xs={24} lg={10}>
+                <Col xs={24} lg={8}>
                     <Card
-                        title={<Text style={{ fontSize: 14, fontWeight: 600 }}>Orders Volume</Text>}
-                        extra={<Text style={{ fontSize: 12, color: '#888' }}>Monthly</Text>}
-                        styles={{ body: { padding: '0 16px 16px' }, header: { borderBottom: '1px solid #f5f5f5', minHeight: 48, padding: '0 20px' } }}
-                        style={{ border: '1px solid #f0f0f0', borderRadius: 10 }}
+                        title={<Text style={{ fontSize: 15, fontWeight: 600 }}>Orders by Status</Text>}
+                        styles={{ body: { padding: '16px', height: 280, display: 'flex', justifyContent: 'center' }, header: { borderBottom: `1px solid ${token.colorBorderSecondary}`, minHeight: 48, padding: '0 20px' } }}
+                        style={{ border: `1px solid ${token.colorBorderSecondary}`, borderRadius: 12, boxShadow: token.boxShadowTertiary }}
                     >
-                        {/* <OrdersChart data={ordersData} /> */}
+                        <Doughnut data={statusChartData} options={{ ...commonOptions, cutout: '70%', plugins: { legend: { display: true, position: 'right' } } }} />
                     </Card>
                 </Col>
             </Row>
 
             {/* Bento Row 2 */}
             <Row gutter={[16, 16]}>
-                {/* Recent Orders */}
-                <Col xs={24} lg={14}>
+                <Col xs={24} lg={16}>
                     <Card
-                        title={<Text style={{ fontSize: 14, fontWeight: 600 }}>Recent Orders</Text>}
-                        extra={<a href="/admin/orders" style={{ fontSize: 12, color: '#888' }}>View all →</a>}
-                        styles={{ body: { padding: 0 }, header: { borderBottom: '1px solid #f5f5f5', minHeight: 48, padding: '0 20px' } }}
-                        style={{ border: '1px solid #f0f0f0', borderRadius: 10 }}
+                        title={<Text style={{ fontSize: 15, fontWeight: 600 }}>Recent Orders</Text>}
+                        extra={<a href="/admin/orders" style={{ fontSize: 13, color: token.colorPrimary }}>View all</a>}
+                        styles={{ body: { padding: 0 }, header: { borderBottom: `1px solid ${token.colorBorderSecondary}`, minHeight: 48, padding: '0 20px' } }}
+                        style={{ border: `1px solid ${token.colorBorderSecondary}`, borderRadius: 12, boxShadow: token.boxShadowTertiary }}
                     >
                         <Table
-                            columns={RECENT_ORDERS_COLS}
-                            dataSource={RECENT_ORDERS}
+                            columns={recentOrdersCols}
+                            dataSource={recentOrders}
                             rowKey="id"
                             pagination={false}
-                            size="small"
-                            style={{ fontSize: 12 }}
+                            size="middle"
                         />
+                    </Card>
+
+                    <Card
+                        title={<Text style={{ fontSize: 15, fontWeight: 600 }}>Orders Volume</Text>}
+                        styles={{ body: { padding: '16px', height: 240 }, header: { borderBottom: `1px solid ${token.colorBorderSecondary}`, minHeight: 48, padding: '0 20px' } }}
+                        style={{ border: `1px solid ${token.colorBorderSecondary}`, borderRadius: 12, boxShadow: token.boxShadowTertiary, marginTop: 16 }}
+                    >
+                        <Bar data={ordersChartData} options={commonOptions} />
                     </Card>
                 </Col>
 
                 {/* Right column */}
-                <Col xs={24} lg={10}>
+                <Col xs={24} lg={8}>
                     <Row gutter={[16, 16]}>
-                        {/* Top Workers */}
                         <Col span={24}>
                             <Card
-                                title={<Text style={{ fontSize: 14, fontWeight: 600 }}>Top Workers</Text>}
-                                styles={{ body: { padding: '8px 20px 16px' }, header: { borderBottom: '1px solid #f5f5f5', minHeight: 48, padding: '0 20px' } }}
-                                style={{ border: '1px solid #f0f0f0', borderRadius: 10 }}
+                                title={<Text style={{ fontSize: 15, fontWeight: 600 }}>Top Workers</Text>}
+                                styles={{ body: { padding: '12px 20px' }, header: { borderBottom: `1px solid ${token.colorBorderSecondary}`, minHeight: 48, padding: '0 20px' } }}
+                                style={{ border: `1px solid ${token.colorBorderSecondary}`, borderRadius: 12, boxShadow: token.boxShadowTertiary }}
                             >
-                                {TOP_WORKERS.map((w, i) => (
+                                {topWorkers?.map((w, i) => (
                                     <div key={i} style={{
                                         display: 'flex', alignItems: 'center',
                                         justifyContent: 'space-between',
-                                        padding: '8px 0',
-                                        borderBottom: i < TOP_WORKERS.length - 1 ? '1px solid #f8f8f8' : 'none',
+                                        padding: '12px 0',
+                                        borderBottom: i < topWorkers.length - 1 ? `1px solid ${token.colorBorderSecondary}` : 'none',
                                     }}>
-                                        <Space>
-                                            <Avatar size={28} style={{ background: '#0a0a0a', fontSize: 11 }}>{w.name[0]}</Avatar>
+                                        <Space size="middle">
+                                            <Avatar size={36} style={{ background: token.colorText, color: token.colorBgContainer }}>{w.name[0]}</Avatar>
                                             <div>
-                                                <Text style={{ fontSize: 12, fontWeight: 500, display: 'block' }}>{w.name}</Text>
-                                                <Text style={{ fontSize: 11, color: '#aaa' }}>{w.orders} orders · ⭐ {w.rating}</Text>
+                                                <Text style={{ fontSize: 14, fontWeight: 500, display: 'block' }}>{w.name}</Text>
+                                                <Text style={{ fontSize: 12, color: token.colorTextSecondary }}>{w.orders} orders · ⭐ {w.rating}</Text>
                                             </div>
                                         </Space>
-                                        <Text style={{ fontSize: 12, fontWeight: 600, color: '#0a0a0a' }}>{w.earnings}</Text>
                                     </div>
                                 ))}
                             </Card>
                         </Col>
 
-                        {/* Top Services */}
                         <Col span={24}>
                             <Card
-                                title={<Text style={{ fontSize: 14, fontWeight: 600 }}>Top Services</Text>}
-                                styles={{ body: { padding: '8px 20px 16px' }, header: { borderBottom: '1px solid #f5f5f5', minHeight: 48, padding: '0 20px' } }}
-                                style={{ border: '1px solid #f0f0f0', borderRadius: 10 }}
+                                title={<Text style={{ fontSize: 15, fontWeight: 600 }}>Top Services</Text>}
+                                styles={{ body: { padding: '16px 20px' }, header: { borderBottom: `1px solid ${token.colorBorderSecondary}`, minHeight: 48, padding: '0 20px' } }}
+                                style={{ border: `1px solid ${token.colorBorderSecondary}`, borderRadius: 12, boxShadow: token.boxShadowTertiary }}
                             >
-                                {TOP_SERVICES.map((s, i) => (
-                                    <div key={i} style={{ marginBottom: 12 }}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                                            <Text style={{ fontSize: 12 }}>{s.name}</Text>
-                                            <Text style={{ fontSize: 12, color: '#888' }}>{s.count} orders</Text>
+                                {topServices?.map((s, i) => (
+                                    <div key={i} style={{ marginBottom: 16 }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                                            <Text style={{ fontSize: 13, fontWeight: 500 }}>{s.name}</Text>
+                                            <Text style={{ fontSize: 13, color: token.colorTextSecondary }}>{s.count} orders</Text>
                                         </div>
                                         <Progress
                                             percent={s.pct}
                                             showInfo={false}
-                                            strokeColor="#0a0a0a"
-                                            trailColor="#f5f5f5"
-                                            size={['100%', 4]}
+                                            strokeColor={token.colorPrimary}
+                                            trailColor={token.colorBgLayout}
+                                            size={['100%', 6]}
                                         />
                                     </div>
                                 ))}

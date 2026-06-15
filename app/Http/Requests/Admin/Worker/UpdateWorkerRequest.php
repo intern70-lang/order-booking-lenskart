@@ -18,9 +18,13 @@ class UpdateWorkerRequest extends FormRequest
         $worker = $this->route('worker');
 
         return [
-            'user_id' => ['required', 'exists:users,id', 'unique:workers,user_id,' . $worker?->id],
+            'user_id' => ['sometimes', 'integer', 'exists:users,id', 'unique:workers,user_id,' . $worker?->id],
             'status' => ['nullable', 'string', 'in:active,inactive'],
             'skills' => ['nullable', 'string'],
+            'skill_group_id' => ['nullable', 'exists:skill_groups,id'],
+            'selected_skills' => ['nullable', 'array'],
+            'experience_years' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'portfolio_url' => ['nullable', 'url'],
             'phone' => ['nullable', 'string', 'max:20'],
             'bio' => ['nullable', 'string'],
         ];

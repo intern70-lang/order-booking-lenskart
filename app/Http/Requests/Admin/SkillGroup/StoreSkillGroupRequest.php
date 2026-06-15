@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Http\Requests\Admin\SkillGroup;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreSkillGroupRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^[A-Za-z0-9\s.,\-]+$/'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.regex' => 'Name can only contain letters, numbers, spaces, dots, dashes and commas',
+            'name.min' => 'Name must be at least 2 characters',
+            'name.max' => 'Name cannot exceed 100 characters',
+        ];
+    }
+}

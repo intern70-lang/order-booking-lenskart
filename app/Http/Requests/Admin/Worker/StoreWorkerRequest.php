@@ -14,9 +14,15 @@ class StoreWorkerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'exists:users,id', 'unique:workers,user_id'],
+            'name' => ['required', 'string', 'min:2', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'max:255'],
             'status' => ['nullable', 'string', 'in:active,inactive'],
             'skills' => ['nullable', 'string'],
+            'skill_group_id' => ['nullable', 'exists:skill_groups,id'],
+            'selected_skills' => ['nullable', 'array'],
+            'experience_years' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'portfolio_url' => ['nullable', 'url'],
             'phone' => ['nullable', 'string', 'max:20'],
             'bio' => ['nullable', 'string'],
         ];

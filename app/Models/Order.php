@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
@@ -24,17 +25,26 @@ class Order extends Model
         'completed_at',
         'cancelled_at',
         'total_amount',
+        'credits_used',
         'internal_notes',
     ];
 
     protected $casts = [
-        'assigned_at' => 'datetime',
-        'in_progress_at' => 'datetime',
-        'submitted_at' => 'datetime',
-        'revision_requested_at' => 'datetime',
-        'completed_at' => 'datetime',
-        'cancelled_at' => 'datetime',
+        'credits_used'            => 'integer',
+        'assigned_at'             => 'datetime',
+        'in_progress_at'          => 'datetime',
+        'submitted_at'            => 'datetime',
+        'revision_requested_at'   => 'datetime',
+        'completed_at'            => 'datetime',
+        'cancelled_at'            => 'datetime',
     ];
+
+    // Status constants
+    const STATUS_PENDING    = 'pending';
+    const STATUS_ASSIGNED   = 'assigned';
+    const STATUS_IN_PROGRESS = 'in_progress';
+    const STATUS_COMPLETED  = 'completed';
+    const STATUS_CANCELLED  = 'cancelled';
 
     public function client(): BelongsTo
     {
@@ -69,5 +79,30 @@ class Order extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    public function selections(): HasMany
+    {
+        return $this->hasMany(OrderSelection::class);
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(OrderComment::class)->orderBy('created_at');
+    }
+
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(Revision::class)->orderByDesc('created_at');
+    }
+
+    public function review(): HasOne
+    {
+        return $this->hasOne(Review::class);
+    }
+
+    public function escalation(): HasOne
+    {
+        return $this->hasOne(Escalation::class);
     }
 }

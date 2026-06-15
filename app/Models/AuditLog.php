@@ -26,4 +26,16 @@ class AuditLog extends Model
     {
         return $this->belongsTo(User::class, 'actor_user_id');
     }
+
+    /** Convenience static logger */
+    public static function record(string $event, ?Model $entity = null, array $payload = []): self
+    {
+        return static::create([
+            'event'         => $event,
+            'entity_type'   => $entity ? class_basename($entity) : null,
+            'entity_id'     => $entity?->getKey(),
+            'actor_user_id' => auth()->id(),
+            'payload'       => $payload ?: null,
+        ]);
+    }
 }

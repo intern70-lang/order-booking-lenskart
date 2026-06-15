@@ -30,7 +30,7 @@ class ServiceRepository
         $sortBy = $filters['sortBy'] ?? 'created_at';
         $sortDir = $filters['sortDir'] ?? 'desc';
 
-        $allowedSort = ['id', 'name', 'slug', 'price', 'created_at', 'updated_at'];
+        $allowedSort = ['id', 'name', 'slug', 'base_credit_cost', 'created_at', 'updated_at'];
         if (!in_array($sortBy, $allowedSort, true)) {
             $sortBy = 'created_at';
         }

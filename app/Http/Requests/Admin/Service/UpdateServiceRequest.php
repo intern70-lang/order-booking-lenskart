@@ -22,8 +22,15 @@ class UpdateServiceRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:services,slug,' . $service?->id],
             'description' => ['nullable', 'string'],
-            'price' => ['required', 'numeric', 'min:0'],
+            'base_credit_cost' => ['required', 'numeric', 'min:0'],
+            'delivery_days' => ['required', 'integer', 'min:1'],
+            'free_revisions' => ['required', 'integer', 'min:0'],
+            'extra_revision_cost' => ['required', 'numeric', 'min:0'],
             'status' => ['nullable', 'string', 'in:active,inactive'],
+            'service_image' => ['nullable', 'image', 'max:2048'],
+            'steps' => ['nullable', 'array'],
+            'fields' => ['nullable', 'array'],
+            'skills' => ['nullable', 'array'],
         ];
     }
 

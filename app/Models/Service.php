@@ -11,7 +11,11 @@ class Service extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['category_id', 'name', 'slug', 'description', 'price', 'status'];
+    protected $fillable = [
+        'category_id', 'name', 'slug', 'description', 
+        'status', 'service_image', 'base_credit_cost', 
+        'delivery_days', 'free_revisions', 'extra_revision_cost'
+    ];
 
     public function category(): BelongsTo
     {
@@ -21,5 +25,15 @@ class Service extends Model
     public function templates(): HasMany
     {
         return $this->hasMany(ServiceDynamicFormTemplate::class, 'service_id');
+    }
+
+    public function steps(): HasMany
+    {
+        return $this->hasMany(ServiceStep::class);
+    }
+
+    public function skills()
+    {
+        return $this->belongsToMany(Skill::class, 'service_skill');
     }
 }

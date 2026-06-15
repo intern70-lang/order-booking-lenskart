@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, Link } from '@inertiajs/react';
 // import { Inertia } from '@inertiajs/inertia';
-import { Card, Form, Input, Button, Typography, Alert } from 'antd';
+import { Card, Form, Input, Button, Typography, Alert, Space } from 'antd';
 
 const { Title, Text } = Typography;
 
@@ -67,6 +67,11 @@ export default function Login() {
                                 Sign in
                             </Button>
                         </Form.Item>
+
+                    <div style={{ textAlign: 'center', marginTop: 16 }}>
+                        <Text type="secondary">Don't have an account? </Text>
+                        <Link href="/register">Register</Link>
+                    </div>
                     </Form>
                 </Card>
             </div>

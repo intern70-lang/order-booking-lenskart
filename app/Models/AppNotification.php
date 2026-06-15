@@ -12,15 +12,27 @@ class AppNotification extends Model
 
     protected $table = 'notifications';
 
-    protected $fillable = ['user_id', 'type', 'title', 'message', 'data', 'read_at'];
+    protected $fillable = [
+        'user_id',
+        'type',
+        'title',
+        'message',
+        'data',
+        'read_at',
+    ];
 
     protected $casts = [
-        'data' => 'array',
+        'data'    => 'array',
         'read_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function isRead(): bool
+    {
+        return $this->read_at !== null;
     }
 }

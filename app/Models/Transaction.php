@@ -13,7 +13,10 @@ class Transaction extends Model
     protected $fillable = [
         'order_id',
         'user_id',
+        'credit_package_id',
         'type',
+        'credits',
+        'description',
         'amount',
         'currency',
         'status',
@@ -21,9 +24,16 @@ class Transaction extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
+        'credits'  => 'integer',
+        'amount'   => 'decimal:2',
         'metadata' => 'array',
     ];
+
+    // type constants
+    const TYPE_CREDIT_PURCHASE = 'credit_purchase';
+    const TYPE_CREDIT_SPEND    = 'credit_spend';
+    const TYPE_REVISION_CHARGE = 'revision_charge';
+    const TYPE_REFUND          = 'refund';
 
     public function order(): BelongsTo
     {
@@ -33,5 +43,10 @@ class Transaction extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function creditPackage(): BelongsTo
+    {
+        return $this->belongsTo(CreditPackage::class);
     }
 }

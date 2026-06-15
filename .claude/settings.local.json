@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php artisan migrate:status --no-ansi)",
+      "Bash(php artisan migrate:status)",
+      "Bash(where php)",
+      "Bash(C:/Users/Bilal Raza/.config/herd/bin/php.bat artisan migrate)",
+      "Bash(~/.config/herd/bin/php.bat artisan migrate)",
+      "Bash(php artisan db:seed --class=DatabaseSeeder)",
+      "Bash(c:/BilalRaza/www/order-booking-lenskart/artisan db:seed --class=DatabaseSeeder)",
+      "Bash(c:/BilalRaza/www/order-booking-lenskart/artisan db:seed --class=DatabaseSeeder --force)",
+      "Bash(php artisan db:seed --class=DatabaseSeeder --force)",
+      "Bash(php artisan db:seed --force)",
+      "Bash(C:/Users/Bilal.Raza/.config/herd/bin/php.bat artisan db:seed --force)",
+      "Read(//c/Users/Bilal.Raza/.config/herd/**)",
+      "Read(//c/Users/Bilal Raza/.config/herd/bin/**)"
+    ]
+  }
+}

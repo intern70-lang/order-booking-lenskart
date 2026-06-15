@@ -17,6 +17,10 @@ class DashboardController extends Controller
             'stats' => $this->dashboardService->getStats(),
             'revenueData' => $this->dashboardService->getRevenueChartData(),
             'ordersData' => $this->dashboardService->getOrdersChartData(),
+            'orderStatusData' => $this->dashboardService->getOrderStatusData(),
+            'recentOrders' => $this->dashboardService->getRecentOrders(),
+            'topWorkers' => $this->dashboardService->getTopWorkers(),
+            'topServices' => $this->dashboardService->getTopServices(),
         ]);
     }
 }
